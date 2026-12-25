@@ -2,7 +2,7 @@
 <!--
   Derived from PS5 Game Launcher (MIT License, Copyright (c) 2026 Aris)
   Source: https://github.com/arisqz/PS5-GameLauncher/tree/2.0.0
-  Modified for psgame.online offer feed integration.
+  Modified for pol5.site offer feed integration.
 -->
 <html lang="en">
 <head>
@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <link rel="apple-touch-icon" href="favicon.png">
-  <title>psgame.online — PS5 Game Launcher</title>
-  <link rel="canonical" href="https://psgame.online/">
+  <title>pol5.site — PS5 Game Launcher</title>
+  <link rel="canonical" href="https://pol5.site/">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/home.css">
@@ -40,7 +40,7 @@
   </div>
   <div id="overlays"></div>
   <div id="toasts"></div>
-  <div id="drag-strip">psgame.online</div>
+  <div id="drag-strip">pol5.site</div>
 
   <script>
     (function () {
@@ -66,7 +66,7 @@
           return Array.isArray(data) ? data : (data.offers || []);
         } catch (_) {
           return new Promise((resolve) => {
-            const cbName = 'psgameOffersCb_' + Date.now();
+            const cbName = 'pol5OffersCb_' + Date.now();
             const script = document.createElement('script');
             const timer = setTimeout(() => {
               cleanup();
@@ -99,24 +99,24 @@
         if (!host) return;
 
         host.innerHTML = `
-          <div id="psgame-offer-modal" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;">
+          <div id="pol5-offer-modal" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;">
             <div style="width:100%;max-width:460px;background:#121622;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:18px;font-family:system-ui,sans-serif;">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                <strong>psgame.online — ${String(gameTitle).replace(/</g, '&lt;')}</strong>
-                <button id="psgame-close-modal" type="button" style="background:#262d42;color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;">✕</button>
+                <strong>pol5.site — ${String(gameTitle).replace(/</g, '&lt;')}</strong>
+                <button id="pol5-close-modal" type="button" style="background:#262d42;color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;">✕</button>
               </div>
               <p style="margin:0 0 12px;font-size:13px;opacity:.85;">Complete one offer below to continue.</p>
-              <div id="psgame-offers-list" style="display:grid;gap:10px;max-height:60vh;overflow:auto;">Loading offers...</div>
+              <div id="pol5-offers-list" style="display:grid;gap:10px;max-height:60vh;overflow:auto;">Loading offers...</div>
             </div>
           </div>
         `;
 
-        document.getElementById('psgame-close-modal')?.addEventListener('click', () => {
+        document.getElementById('pol5-close-modal')?.addEventListener('click', () => {
           host.innerHTML = '';
         });
 
         fetchOffers({ s1: encodeURIComponent(gameTitle) }).then((offers) => {
-          const list = document.getElementById('psgame-offers-list');
+          const list = document.getElementById('pol5-offers-list');
           if (!list) return;
           if (!offers.length) {
             list.innerHTML = '<div style="font-size:13px;opacity:.75;">No offers available right now.</div>';
