@@ -2,48 +2,257 @@
 <!--
   Derived from PS5 Game Launcher (MIT License, Copyright (c) 2026 Aris)
   Source: https://github.com/arisqz/PS5-GameLauncher/tree/2.0.0
-  Modified for pol5.site offer feed integration.
+  Standalone build for pol5.site with CloudFront offer feed integration.
 -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://d3r33tlb373kwk.cloudfront.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://d3r33tlb373kwk.cloudfront.net https:; media-src 'self' blob: data:; connect-src 'self' https://d3r33tlb373kwk.cloudfront.net; font-src 'self' data:; object-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; script-src 'self' 'unsafe-inline' https://d3r33tlb373kwk.cloudfront.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; media-src 'self' blob: data:; connect-src 'self' https://d3r33tlb373kwk.cloudfront.net https:; font-src 'self' data:; object-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <link rel="apple-touch-icon" href="favicon.png">
   <title>pol5.site — PS5 Game Launcher</title>
   <link rel="canonical" href="https://pol5.site/">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/home.css">
-  <link rel="stylesheet" href="css/library.css">
-  <link rel="stylesheet" href="css/store.css">
-  <link rel="stylesheet" href="css/settings.css">
-  <link rel="stylesheet" href="css/quickmenu.css">
-  <link rel="stylesheet" href="css/overlays.css">
-  <link rel="stylesheet" href="css/osk.css">
-  <link rel="stylesheet" href="css/boot.css">
-  <link rel="stylesheet" href="css/setup.css">
-  <link rel="stylesheet" href="css/whatsnew.css">
-  <link rel="stylesheet" href="css/browser.css">
+  <style>
+    :root {
+      --bg: #080b14;
+      --panel: #111729;
+      --panel-2: #18213a;
+      --accent: #2d6bff;
+      --accent-2: #00d2ff;
+      --text: #f3f6ff;
+      --muted: #9aa7c7;
+      --border: rgba(255,255,255,.12);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 20% 10%, #162347 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(8,11,20,.78);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: .4px;
+      font-size: 18px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 14px var(--accent-2);
+    }
+    .badge {
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(45,107,255,.22), rgba(0,210,255,.08));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    .hero h1 {
+      margin: 6px 0 8px;
+      font-size: clamp(26px, 4vw, 42px);
+      line-height: 1.08;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 620px;
+      font-size: 15px;
+    }
+    .btn-play {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px 28px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(45,107,255,.35);
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .btn-play:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .16s ease, border-color .16s ease;
+      cursor: pointer;
+    }
+    .card:hover, .card.active {
+      transform: translateY(-3px);
+      border-color: var(--accent-2);
+    }
+    .thumb {
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: .5px;
+      color: #fff;
+      padding: 14px;
+      text-align: center;
+    }
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card-title { font-weight: 700; font-size: 15px; }
+    .card-sub { color: var(--muted); font-size: 12px; }
+    .card-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .card-btn:hover { background: var(--accent); border-color: var(--accent); }
+    #overlays { position: relative; z-index: 9999; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, .82);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #101627;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.6);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .modal-close {
+      background: #1e2742;
+      color: #fff;
+      border: 0;
+      border-radius: 9px;
+      padding: 6px 11px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .offers-list {
+      display: grid;
+      gap: 10px;
+      max-height: 60vh;
+      overflow: auto;
+      margin-top: 12px;
+    }
+    .offer-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 11px;
+      border-radius: 12px;
+      background: #172038;
+      border: 1px solid var(--border);
+      color: #fff;
+      text-decoration: none;
+    }
+    .offer-item:hover { border-color: var(--accent-2); }
+    .offer-item img {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #0d1220;
+    }
+  </style>
 </head>
-<body class="booting">
-  <div id="app">
-    <canvas id="bg-canvas"></canvas>
-    <div id="hero-bg">
-      <div class="hero-layer"></div>
-      <div class="hero-layer"></div>
-      <div class="hero-scrim"></div>
-    </div>
-    <main id="views"></main>
-  </div>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="dot"></span><span>pol5.site</span></div>
+    <div class="badge">PS5 Game Launcher</div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="badge" id="hero-tag">FEATURED EDITION</div>
+      <div class="hero-top">
+        <div>
+          <h1 id="hero-title">Grand Theft Auto VI</h1>
+          <p id="hero-desc">Select a title from the launcher and click Play to unlock verification offers.</p>
+        </div>
+        <button class="btn-play" id="hero-play" type="button">Play</button>
+      </div>
+    </section>
+
+    <section class="grid" id="games-grid"></section>
+  </main>
+
   <div id="overlays"></div>
-  <div id="toasts"></div>
-  <div id="drag-strip">pol5.site</div>
 
   <script>
     (function () {
+      const SITE_NAME = 'pol5.site';
       const FEED_BASE = 'https://d3r33tlb373kwk.cloudfront.net/public/offers/feed.php';
       const FEED_PARAMS = {
         user_id: '837919',
@@ -51,6 +260,41 @@
         s1: '',
         s2: ''
       };
+
+      const GAMES = [
+        {
+          title: 'Grand Theft Auto VI',
+          tag: 'OPEN WORLD',
+          desc: 'Next-gen action experience ready to launch after verification.',
+          grad: 'linear-gradient(135deg, #ff512f, #dd2476)'
+        },
+        {
+          title: 'EA Sports FC 26',
+          tag: 'SPORTS',
+          desc: 'Ultimate squad & matchday launcher edition.',
+          grad: 'linear-gradient(135deg, #11998e, #38ef7d)'
+        },
+        {
+          title: "Marvel's Spider-Man 2",
+          tag: 'ACTION',
+          desc: 'High-speed city traversal and combat showcase.',
+          grad: 'linear-gradient(135deg, #e52d27, #b31217)'
+        },
+        {
+          title: 'Call of Duty: Warzone',
+          tag: 'SHOOTER',
+          desc: 'Squad deployment hub with instant locker access.',
+          grad: 'linear-gradient(135deg, #2b5876, #4e4376)'
+        }
+      ];
+
+      let selectedGame = GAMES[0];
+
+      function esc(v) {
+        return String(v ?? '').replace(/[&<>"']/g, (m) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[m]));
+      }
 
       function buildFeedUrl(extra = {}) {
         const params = new URLSearchParams({ ...FEED_PARAMS, ...extra });
@@ -68,10 +312,7 @@
           return new Promise((resolve) => {
             const cbName = 'pol5OffersCb_' + Date.now();
             const script = document.createElement('script');
-            const timer = setTimeout(() => {
-              cleanup();
-              resolve([]);
-            }, 8000);
+            const timer = setTimeout(() => { cleanup(); resolve([]); }, 8000);
 
             function cleanup() {
               clearTimeout(timer);
@@ -85,54 +326,62 @@
             };
 
             script.src = buildFeedUrl({ ...extra, callback: cbName });
-            script.onerror = () => {
-              cleanup();
-              resolve([]);
-            };
+            script.onerror = () => { cleanup(); resolve([]); };
             document.head.appendChild(script);
           });
         }
       }
 
-      function renderOffersModal(gameTitle = 'Selected Game') {
+      function setHero(game) {
+        selectedGame = game;
+        document.getElementById('hero-tag').textContent = game.tag;
+        document.getElementById('hero-title').textContent = game.title;
+        document.getElementById('hero-desc').textContent = game.desc;
+        document.querySelectorAll('.card').forEach((el, idx) => {
+          el.classList.toggle('active', GAMES[idx]?.title === game.title);
+        });
+      }
+
+      function renderOffersModal(gameTitle = selectedGame.title) {
         const host = document.getElementById('overlays');
         if (!host) return;
 
         host.innerHTML = `
-          <div id="pol5-offer-modal" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;">
-            <div style="width:100%;max-width:460px;background:#121622;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:18px;font-family:system-ui,sans-serif;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                <strong>pol5.site — ${String(gameTitle).replace(/</g, '&lt;')}</strong>
-                <button id="pol5-close-modal" type="button" style="background:#262d42;color:#fff;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;">✕</button>
+          <div class="modal-backdrop" id="pol5-modal">
+            <div class="modal-card">
+              <div class="modal-head">
+                <strong>${esc(SITE_NAME)} — ${esc(gameTitle)}</strong>
+                <button class="modal-close" id="pol5-close" type="button">✕</button>
               </div>
-              <p style="margin:0 0 12px;font-size:13px;opacity:.85;">Complete one offer below to continue.</p>
-              <div id="pol5-offers-list" style="display:grid;gap:10px;max-height:60vh;overflow:auto;">Loading offers...</div>
+              <div class="card-sub">Verification needed to unlock. Complete one offer below.</div>
+              <div class="offers-list" id="pol5-offers">Loading offers...</div>
             </div>
           </div>
         `;
 
-        document.getElementById('pol5-close-modal')?.addEventListener('click', () => {
-          host.innerHTML = '';
+        document.getElementById('pol5-close')?.addEventListener('click', () => { host.innerHTML = ''; });
+        document.getElementById('pol5-modal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'pol5-modal') host.innerHTML = '';
         });
 
-        fetchOffers({ s1: encodeURIComponent(gameTitle) }).then((offers) => {
-          const list = document.getElementById('pol5-offers-list');
+        fetchOffers({ s1: gameTitle }).then((offers) => {
+          const list = document.getElementById('pol5-offers');
           if (!list) return;
           if (!offers.length) {
-            list.innerHTML = '<div style="font-size:13px;opacity:.75;">No offers available right now.</div>';
+            list.innerHTML = '<div class="card-sub">No offers available right now.</div>';
             return;
           }
           list.innerHTML = offers.slice(0, 6).map((offer) => {
             const title = offer.name || offer.title || 'Offer';
-            const desc = offer.anchor || offer.description || '';
+            const desc = offer.anchor || offer.description || 'Complete to verify';
             const url = offer.url || '#';
             const icon = offer.network_icon || offer.icon || '';
             return `
-              <a href="${url}" target="_blank" rel="noopener noreferrer" style="display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;background:#1b2133;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.08);">
-                ${icon ? `<img src="${icon}" alt="" style="width:42px;height:42px;border-radius:8px;object-fit:cover;">` : ''}
-                <div style="flex:1;min-width:0;">
-                  <div style="font-weight:600;font-size:14px;">${String(title).replace(/</g, '&lt;')}</div>
-                  <div style="font-size:12px;opacity:.75;">${String(desc).replace(/</g, '&lt;')}</div>
+              <a class="offer-item" href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+                ${icon ? `<img src="${esc(icon)}" alt="">` : ''}
+                <div>
+                  <div class="card-title">${esc(title)}</div>
+                  <div class="card-sub">${esc(desc)}</div>
                 </div>
               </a>
             `;
@@ -140,11 +389,33 @@
         });
       }
 
+      const grid = document.getElementById('games-grid');
+      GAMES.forEach((game, i) => {
+        const card = document.createElement('article');
+        card.className = 'card' + (i === 0 ? ' active' : '');
+        card.innerHTML = `
+          <div class="thumb" style="background:${game.grad}">${esc(game.title)}</div>
+          <div class="card-body">
+            <div class="card-title">${esc(game.title)}</div>
+            <div class="card-sub">${esc(game.tag)}</div>
+            <button class="card-btn" type="button">Play</button>
+          </div>
+        `;
+        card.addEventListener('click', () => setHero(game));
+        card.querySelector('.card-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          setHero(game);
+          renderOffersModal(game.title);
+        });
+        grid.appendChild(card);
+      });
+
+      document.getElementById('hero-play')?.addEventListener('click', () => {
+        renderOffersModal(selectedGame.title);
+      });
+
       window.PSGameFeed = { fetchOffers, renderOffersModal };
     })();
   </script>
-
-  <script src="js/browser-bridge.js"></script>
-  <script type="module" src="js/app.js"></script>
 </body>
 </html>
