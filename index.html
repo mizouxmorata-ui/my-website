@@ -1,10 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' app: http://app.localhost https://*.ps5launcher.example data: blob: https://*.steamstatic.com https://*.steampowered.com https://*.akamaihd.net https://cdn.discordapp.com https://api.deckthemes.com https://*.steamgriddb.com; media-src 'self' blob: data: app: http://app.localhost https://*.ps5launcher.example; connect-src 'self' app: http://app.localhost http://ipc.localhost https://*.ps5launcher.example; font-src 'self' data:">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PS5 Launcher">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>PS5 Game Launcher</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+
+  <!-- CSS files: بدّلهم بالأسماء الحقيقية اللي عندك وسط css/ -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/library.css">
@@ -16,6 +24,10 @@
   <link rel="stylesheet" href="css/boot.css">
   <link rel="stylesheet" href="css/setup.css">
   <link rel="stylesheet" href="css/whatsnew.css">
+
+  <!-- Optional scripts (خليهم غير إلا كانو موجودين وسط js/) -->
+  <script defer src="js/polyfills.js"></script>
+  <script defer src="js/bridge.js"></script>
 </head>
 <body class="booting">
   <div id="app">
@@ -27,11 +39,12 @@
     </div>
     <main id="views"></main>
   </div>
+
   <div id="overlays"></div>
   <div id="toasts"></div>
   <div id="drag-strip">PS5 Game Launcher</div>
-  <script src="js/bridge.js"></script>
+
   <script type="module" src="js/app.js"></script>
+  <script defer src="js/ios-fullscreen.js"></script>
 </body>
 </html>
-
