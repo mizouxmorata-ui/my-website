@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Offers Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Lilita+One&display=swap" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:'Lilita One','Cairo',sans-serif;background:linear-gradient(#0b5da9,#061930) fixed;color:#fff;min-height:100vh}
+main{max-width:480px;margin:auto;padding:20px;text-align:center}
+select{display:block;margin-inline-start:auto;padding:8px;border-radius:12px;background:#061930;color:#fff}
+h1{color:#ffd700;font-size:2rem;margin:25px 0 10px}
+.panel{background:#051a32;border:4px solid #1c2e4a;border-radius:16px;padding:18px;margin-top:22px}
+.offer{background:#040e1b;border:2px solid #1f3f66;border-radius:12px;padding:14px;margin-top:12px;text-align:start}
+.offer p{font:400 .9rem 'Cairo',sans-serif;color:#b5cbe3;margin:8px 0 12px}
+.offer a{display:block;text-align:center;padding:10px;border-radius:10px;background:linear-gradient(#ffea55,#f1a900);border-bottom:5px solid #a85800;color:#1a1b20;text-decoration:none}
+small{display:block;font-family:'Cairo',sans-serif;color:#b5cbe3;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<select id="lang" aria-label="Language">
+<option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option>
+</select>
+<h1>🎮 GAME OFFERS HUB</h1>
+<p id="intro"></p>
+<section class="panel"><h2 id="heading"></h2><div id="offers"></div></section>
+<small id="disclosure"></small>
+</main>
+<script>
+const USER_ID = "USER_ID";
+const API_KEY = "API_KEY";
+const FEED = "https://d3r33tlb373kwk.cloudfront.net/public/offers/feed.php";
+
+const T = {
+en:{intro:"Discover apps, games and offers.",heading:"Available offers",open:"View offer",loading:"Loading...",empty:"No offers available.",error:"Could not load offers.",disclosure:"Ad: we may earn a commission when you complete an offer. Read its terms before signing up."},
+ar:{intro:"اكتشف تطبيقات وألعاباً وعروضاً.",heading:"العروض المتاحة",open:"شاهد العرض",loading:"جاري التحميل...",empty:"لا توجد عروض حالياً.",error:"تعذر تحميل العروض.",disclosure:"إعلان: قد نحصل على عمولة عند إكمال عرض. اقرأ الشروط قبل التسجيل."},
+fr:{intro:"Découvrez des applis, jeux et offres.",heading:"Offres disponibles",open:"Voir l'offre",loading:"Chargement...",empty:"Aucune offre disponible.",error:"Impossible de charger les offres.",disclosure:"Publicité : nous pouvons toucher une commission si vous complétez une offre. Lisez ses conditions."}
+};
+let lang = "en", offers = [], state = "loading";
+
+function render(){
+  const t = T[lang], box = document.getElementById("offers");
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  ["intro","heading","disclosure"].forEach(id => document.getElementById(id).textContent = t[id]);
+  box.replaceChildren();
+  if(state !== "ready"){ box.textContent = t[state]; return; }
+  offers.forEach(o => {
+    const card = document.createElement("div"); card.className = "offer";
+    const title = document.createElement("h3"); title.textContent = o.name_short || o.name || "Offer";
+    const desc = document.createElement("p"); desc.textContent = o.description || o.conversion || "";
+    const link = document.createElement("a");
+    link.href = o.url; link.target = "_blank"; link.rel = "noopener sponsored"; link.textContent = t.open;
+    card.append(title, desc, link); box.append(card);
+  });
+}
+document.getElementById("lang").onchange = e => { lang = e.target.value; render(); };
+render();
+
+$.ajax({url:FEED,dataType:"jsonp",timeout:10000,data:{user_id:USER_ID,api_key:API_KEY,s1:"",s2:""}})
+.done(data => {
+  offers = (Array.isArray(data) ? data : []).filter(o => /^https?:\/\//i.test(o.url)).slice(0,6);
+  state = offers.length ? "ready" : "empty"; render();
+})
+.fail(() => { state = "error"; render(); });
+</script>
+</body>
+</html>
